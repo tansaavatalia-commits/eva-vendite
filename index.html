@@ -1,0 +1,470 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>EVA Vendite</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EVA Vendite">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0a6c74">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: barra superiore con schede, un'unica colonna di lavoro, tabelle scorrevoli dentro il proprio contenitore */
+:root{
+  --bg:#f2f5f7; --surface:#ffffff; --surface2:#e8edf1; --line:#d3dbe2;
+  --fg:#13202b; --muted:#566574; --accent:#0a6c74; --accent-fg:#ffffff;
+  --good:#17724a; --warn:#a55a05; --bad:#b0291d;
+  --good-bg:#dff3e8; --warn-bg:#fbebd3; --bad-bg:#fbe0dc;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk','Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1419; --surface:#161e25; --surface2:#1f2a33; --line:#2c3944;
+  --fg:#e6edf2; --muted:#93a4b3; --accent:#43bcc6; --accent-fg:#06262a;
+  --good:#5fd49b; --warn:#f0b35c; --bad:#f08b80;
+  --good-bg:#173528; --warn-bg:#3a2a12; --bad-bg:#3d1b17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1419; --surface:#161e25; --surface2:#1f2a33; --line:#2c3944;
+  --fg:#e6edf2; --muted:#93a4b3; --accent:#43bcc6; --accent-fg:#06262a;
+  --good:#5fd49b; --warn:#f0b35c; --bad:#f08b80;
+  --good-bg:#173528; --warn-bg:#3a2a12; --bad-bg:#3d1b17; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.45;
+  padding-block:12px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--font-head);margin:0;text-wrap:balance}
+h1{font-size:1.35rem}h2{font-size:1.1rem}h3{font-size:.95rem}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+header p{margin:0;color:var(--muted);font-size:.85rem}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding-top:4px}
+nav button{white-space:nowrap}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;min-height:36px}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+button.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
+button.danger{color:var(--bad);border-color:var(--bad)}
+button.sm{padding:3px 9px;min-height:28px;font-size:.85rem}
+input,select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;min-width:0}
+textarea{min-height:110px;resize:vertical}
+label{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--muted);min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sp{flex:1}
+.muted{color:var(--muted)} .small{font-size:.82rem}
+.pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:.75rem;font-weight:600;background:var(--surface2);color:var(--muted)}
+.pill.good{background:var(--good-bg);color:var(--good)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.tasks{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.task{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-left-width:4px;border-radius:8px;padding:9px 10px;background:var(--surface)}
+.task.u1{border-left-color:var(--bad)}.task.u2{border-left-color:var(--warn)}.task.u3{border-left-color:var(--accent)}
+.task .t{flex:1;min-width:0}
+.kpi{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface);min-width:0}
+.kpi b{font-family:var(--font-head);font-size:1.3rem;font-variant-numeric:tabular-nums}
+.tablebox{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.88rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.78rem;white-space:nowrap}
+td.n,th.n{text-align:right}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--surface);min-width:0}
+.item.demo{border-style:dashed}
+.list{display:flex;flex-direction:column;gap:8px}
+pre.out{white-space:pre-wrap;word-break:break-word;background:var(--surface2);border-radius:8px;padding:10px;margin:0;font:inherit;font-size:.9rem}
+.banner{border:1px dashed var(--warn);background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 10px;font-size:.85rem}
+.msg{border-radius:8px;padding:8px 10px;font-size:.88rem}
+.msg.ok{background:var(--good-bg);color:var(--good)}.msg.err{background:var(--bad-bg);color:var(--bad)}
+@media (prefers-reduced-motion:no-preference){button{transition:border-color .12s}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div><h1>EVA Vendite</h1><p>Sistema di vendita multicanale. Funziona senza IA, senza abbonamenti e senza internet.</p></div>
+    <p id="saveinfo"></p>
+  </header>
+  <nav id="nav"></nav>
+  <div id="msg"></div>
+  <main id="view"></main>
+</div>
+
+<script>
+(function(){
+'use strict';
+var KEY='eva_vendite_v1';
+var CANALI=['Vinted HR','Vinted ES','Wallapop','Cardmarket','eBay','Delcampe','Todocoleccion','Locale (mano)'];
+var LINGUE=[['es','Spagnolo'],['hr','Croato'],['en','Inglese'],['de','Tedesco'],['fr','Francese'],['it','Italiano']];
+var TIPI=['Carta TCG','Abbigliamento','Collezionismo','Altro'];
+var CONDS=['NM','EX','GD','LP','PL','Nuovo','Ottimo','Buono','Discreto'];
+var TABS=[['oggi','Oggi'],['pezzi','Pezzi'],['annunci','Annunci'],['prezzi','Prezzi'],['lotti','Lotti'],['cassa','Cassa'],['dati','Dati']];
+
+/* ---------- stato ---------- */
+var mem=null;
+function defaults(){return {items:[],sales:[],fees:{'Vinted HR':{p:null,v:false},'Vinted ES':{p:null,v:false},'Wallapop':{p:null,v:false},'Cardmarket':{p:null,v:false},'eBay':{p:null,v:false},'Delcampe':{p:null,v:false},'Todocoleccion':{p:null,v:false},'Locale (mano)':{p:0,v:true}},quota:100,seq:0,lastSave:null};}
+var SEED=[];
+var S=defaults();
+function load(){var raw=null;try{raw=localStorage.getItem(KEY);}catch(e){raw=mem;}
+  if(raw){try{var o=JSON.parse(raw);S=Object.assign(defaults(),o);S.fees=Object.assign(defaults().fees,o.fees||{});}catch(e){S=defaults();}}
+  Object.keys(S.fees).forEach(function(c){var f=S.fees[c];if(f&&f.p===0&&!f.v&&c!=='Locale (mano)')f.p=null;});}
+function save(){S.lastSave=new Date().toISOString();var s=JSON.stringify(S);mem=s;try{localStorage.setItem(KEY,s);}catch(e){}
+  var el=document.getElementById('saveinfo');if(el)el.textContent='Salvato in questo browser: '+S.lastSave.slice(11,16)+'. Copia di sicurezza: scheda Dati.';}
+
+/* ---------- utilità ---------- */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function today(){return new Date().toISOString().slice(0,10);}
+function daysAgo(d){return Math.floor((Date.now()-new Date(d).getTime())/86400000);}
+function eur(n){return n==null||isNaN(n)?'da registrare':(Math.round(n*100)/100).toFixed(2).replace('.',',')+' €';}
+function num(v){if(v==null)return null;var s=String(v).trim().replace(',','.');if(s==='')return null;var n=parseFloat(s);return isNaN(n)?null:n;}
+function byId(id){return S.items.find(function(i){return i.id===id;});}
+function nextSku(tipo){S.seq++;var L={'Carta TCG':'C','Abbigliamento':'A','Collezionismo':'K','Altro':'X'}[tipo]||'X';var d=new Date();
+  return L+'-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+'-'+String(S.seq).padStart(3,'0');}
+function say(t,kind){var m=document.getElementById('msg');m.innerHTML='<div class="msg '+(kind==='err'?'err':'ok')+'">'+esc(t)+'</div>';clearTimeout(say.t);say.t=setTimeout(function(){m.innerHTML='';},6000);}
+function feeOf(canale){var f=S.fees[canale];return f&&f.p!=null?f.p:null;}
+function active(){return S.items.filter(function(i){return i.stato!=='in_lotto'&&i.stato!=='ritirato'&&i.qta>0;});}
+function canaliOf(i){return i.pubblicatoSu||[];}
+function copyText(text,btn){
+  function fb(){var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}document.body.removeChild(ta);return ok;}
+  function done(ok){btn.textContent=ok?'Copiato':'Selezionalo a mano';setTimeout(function(){btn.textContent='Copia';},1800);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(fb());});}else{done(fb());}
+}
+
+/* ---------- regole ---------- */
+function problemi(){
+  var out=[];
+  S.items.forEach(function(i){
+    if(i.stato==='in_lotto'||i.stato==='ritirato')return;
+    if(canaliOf(i).length>1&&i.qta<=1)out.push({it:i,t:'DOPPIO CANALE: '+i.nome+' è su '+canaliOf(i).join(' + ')+'. Un solo canale per pezzo unico.'});
+    if(i.qta>0&&i.prezzo!=null&&i.minimo!=null&&i.minimo>i.prezzo)out.push({it:i,t:'MINIMO SOPRA IL PREZZO: '+i.nome+' (minimo '+eur(i.minimo)+', prezzo '+eur(i.prezzo)+'). Correggi uno dei due.'});
+    if(i.qta>0&&/mystery|sorpres|surprise|misterio|tajanstven/i.test(i.nome)&&canaliOf(i).concat([i.canale||'']).some(function(c){return /Vinted/.test(c);}))out.push({it:i,t:'VIETATO SU VINTED: '+i.nome+' è un pacco sorpresa. Ritira l\'annuncio o trasformalo in un lotto con contenuto dichiarato.'});
+  });
+  return out;
+}
+function tasks(){
+  var T=[];
+  S.sales.forEach(function(s){
+    if(!s.spedito&&s.stato!=='annullata')T.push({u:1,txt:'Spedisci: '+s.nome+' ('+s.canale+', '+eur(s.prezzo)+')'+(s.incassato?'':' — pagamento non ancora confermato'),act:'ship',id:s.id,lab:'Segna spedito'});
+    (s.chiudi||[]).forEach(function(c){if((s.chiusi||[]).indexOf(c)<0)T.push({u:1,txt:'Chiudi l\'annuncio su '+c+': '+s.nome+' è già venduto.',act:'close',id:s.id,arg:c,lab:'Fatto'});});
+  });
+  problemi().forEach(function(p){T.push({u:1,txt:p.t});});
+  var dapub=active().filter(function(i){return i.stato==='da_pubblicare'&&i.prezzo!=null&&i.minimo!=null;}).sort(function(a,b){return (b.prezzo||0)-(a.prezzo||0);});
+  dapub.slice(0,5).forEach(function(i){T.push({u:2,txt:'Pubblica: '+i.nome+' su '+(i.canale||'(scegli canale)')+' a '+eur(i.prezzo),act:'tab',arg:'annunci',id:i.id,lab:'Genera annuncio'});});
+  if(dapub.length>5)T.push({u:3,txt:'Altri '+(dapub.length-5)+' pezzi pronti: pubblicali nei giorni seguenti, non tutti insieme.'});
+  var senza=active().filter(function(i){return i.stato==='da_pubblicare'&&(i.prezzo==null||i.minimo==null);});
+  if(senza.length)T.push({u:2,txt:senza.length+' pezzi senza prezzo o senza minimo: non vanno pubblicati finché non li imposti.',act:'tab',arg:'pezzi',lab:'Apri Pezzi'});
+  active().filter(function(i){var d=i.pubblicatoIl||i.creato;return i.stato==='online'&&d&&daysAgo(d)>=14;}).slice(0,3).forEach(function(i){var d=i.pubblicatoIl||i.creato;
+    T.push({u:3,txt:'Online da '+(i.pubblicatoIl?'':'almeno ')+daysAgo(d)+' giorni senza vendita: '+i.nome+'. Rivedi foto, titolo o prezzo'+(i.minimo!=null?' (mai sotto il minimo '+eur(i.minimo)+')':'')+'.'});});
+  var nomin=active().filter(function(i){return i.stato==='online'&&i.minimo==null;});
+  if(nomin.length)T.push({u:2,txt:nomin.length+' pezzi online senza prezzo minimo: impostalo, altrimenti le offerte non si possono controllare.',act:'tab',arg:'pezzi',lab:'Apri Pezzi'});
+  var nc=S.items.filter(function(i){return i.costo==null&&i.stato!=='in_lotto';}).length;
+  if(nc)T.push({u:3,txt:nc+' pezzi senza costo di acquisto: il beneficio resta parziale finché non lo registri.'});
+  T.sort(function(a,b){return a.u-b.u;});
+  return T;
+}
+
+/* ---------- testi annunci ---------- */
+var COND={
+  es:{NM:'Como nueva (NM)',EX:'Excelente (EX)',GD:'Buen estado (GD)',LP:'Ligeramente jugada (LP)',PL:'Jugada (PL)',Nuovo:'Nuevo',Ottimo:'Muy buen estado',Buono:'Buen estado',Discreto:'Estado aceptable'},
+  hr:{NM:'Gotovo kao nova (NM)',EX:'Izvrsno (EX)',GD:'Dobro (GD)',LP:'Lagano igrana (LP)',PL:'Igrana (PL)',Nuovo:'Novo',Ottimo:'Vrlo dobro stanje',Buono:'Dobro stanje',Discreto:'Zadovoljavajuće stanje'},
+  en:{NM:'Near Mint (NM)',EX:'Excellent (EX)',GD:'Good (GD)',LP:'Lightly Played (LP)',PL:'Played (PL)',Nuovo:'New',Ottimo:'Very good condition',Buono:'Good condition',Discreto:'Fair condition'},
+  de:{NM:'Near Mint (NM)',EX:'Excellent (EX)',GD:'Gut (GD)',LP:'Leicht gespielt (LP)',PL:'Gespielt (PL)',Nuovo:'Neu',Ottimo:'Sehr guter Zustand',Buono:'Guter Zustand',Discreto:'Akzeptabler Zustand'},
+  fr:{NM:'Near Mint (NM)',EX:'Excellent (EX)',GD:'Bon (GD)',LP:'Légèrement jouée (LP)',PL:'Jouée (PL)',Nuovo:'Neuf',Ottimo:'Très bon état',Buono:'Bon état',Discreto:'État correct'},
+  it:{NM:'Near Mint (NM)',EX:'Excellent (EX)',GD:'Buono (GD)',LP:'Poco giocata (LP)',PL:'Giocata (PL)',Nuovo:'Nuovo',Ottimo:'Ottime condizioni',Buono:'Buone condizioni',Discreto:'Condizioni discrete'}
+};
+var TXT={
+  es:{st:'Estado',nodef:'Sin defectos visibles en las fotos.',def:'Defectos: ',lang:'Idioma de la carta',ship:'Envío con seguimiento, bien protegido.',bundle:'Si te llevas varios artículos, te hago un solo envío.',photo:'Las fotos son del artículo real.',hash:'Más artículos en mi perfil: #lacasadellecarte'},
+  hr:{st:'Stanje',nodef:'Bez vidljivih nedostataka na fotografijama.',def:'Nedostaci: ',lang:'Jezik karte',ship:'Slanje s praćenjem, zaštićeno pakiranje.',bundle:'Za više artikala jedna poštarina.',photo:'Fotografije prikazuju stvaran artikl.',hash:'Sve moje karte na jednom mjestu: #lacasadellecarte'},
+  en:{st:'Condition',nodef:'No visible defects in the photos.',def:'Defects: ',lang:'Card language',ship:'Tracked shipping, well protected.',bundle:'Buy several items and I ship them together.',photo:'Photos show the actual item.',hash:'More items on my profile: #lacasadellecarte'},
+  de:{st:'Zustand',nodef:'Keine sichtbaren Mängel auf den Fotos.',def:'Mängel: ',lang:'Kartensprache',ship:'Versand mit Sendungsverfolgung, gut geschützt.',bundle:'Bei mehreren Artikeln versende ich zusammen.',photo:'Die Fotos zeigen den tatsächlichen Artikel.',hash:'Mehr Artikel in meinem Profil: #lacasadellecarte'},
+  fr:{st:'État',nodef:'Aucun défaut visible sur les photos.',def:'Défauts : ',lang:'Langue de la carte',ship:'Envoi suivi, bien protégé.',bundle:'Pour plusieurs articles, un seul envoi.',photo:'Les photos montrent l\'article réel.',hash:'Plus d\'articles sur mon profil : #lacasadellecarte'},
+  it:{st:'Condizione',nodef:'Nessun difetto visibile nelle foto.',def:'Difetti: ',lang:'Lingua della carta',ship:'Spedizione tracciata, ben protetta.',bundle:'Per più articoli, una sola spedizione.',photo:'Le foto mostrano l\'articolo reale.',hash:'Altri articoli nel mio profilo: #lacasadellecarte'}
+};
+function langName(code){var f=LINGUE.filter(function(l){return l[0]===code;})[0];return f?f[1]:code;}
+function annuncio(i,canale,lg){
+  var t=TXT[lg]||TXT.es,c=(COND[lg]||COND.es)[i.cond]||i.cond||'';
+  var base=i.nome+(i.gioco&&i.tipo==='Carta TCG'?' · '+i.gioco:'')+(i.set?' · '+i.set:'');
+  var titolo=base+(i.linguaCarta&&i.tipo==='Carta TCG'?' · '+i.linguaCarta.toUpperCase():'')+(c?' · '+c.replace(/\s*\(.*\)/,''):'');
+  var righe=[i.nome+(i.set?' ('+i.set+')':'')];
+  righe.push(t.st+': '+c+'.');
+  if(i.tipo==='Carta TCG'&&i.linguaCarta)righe.push(t.lang+': '+i.linguaCarta.toUpperCase()+'.');
+  righe.push(i.difetti?t.def+i.difetti:t.nodef);
+  righe.push(t.photo);
+  righe.push(t.ship);
+  if(canale!=='Locale (mano)'&&canale!=='Cardmarket')righe.push(t.bundle);
+  if(canale==='Vinted HR'||canale==='Vinted ES'||canale==='Wallapop')righe.push('',t.hash);
+  if(canale==='Cardmarket')return {titolo:i.nome,corpo:t.st+': '+c+'. '+(i.difetti?t.def+i.difetti:'')};
+  return {titolo:titolo,corpo:righe.join('\n')};
+}
+
+/* ---------- viste ---------- */
+var tab='oggi',edit=null,sellFor=null,sel={item:null,canale:null,lang:null},confirmDel=null,restoreArmed=false,restoreTxt='',priceRes=null;
+var view=document.getElementById('view');
+
+function renderNav(){var n=document.getElementById('nav');n.innerHTML=TABS.map(function(t){return '<button data-act="tab" data-arg="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+'</button>';}).join('');}
+function itemOpts(selId){return active().map(function(i){return '<option value="'+esc(i.id)+'"'+(i.id===selId?' selected':'')+'>'+esc(i.sku+' · '+i.nome)+'</option>';}).join('');}
+
+function vOggi(){
+  var A=active(),T=tasks();
+  var online=A.filter(function(i){return i.stato==='online';}).length;
+  var pronti=A.filter(function(i){return i.stato==='da_pubblicare';}).length;
+  var inc=S.sales.filter(function(s){return s.incassato&&s.stato!=='annullata';}).reduce(function(a,s){return a+s.prezzo;},0);
+  var att=S.sales.filter(function(s){return !s.incassato&&s.stato!=='annullata';}).reduce(function(a,s){return a+s.prezzo;},0);
+  var demo=S.items.some(function(i){return i.demo;});
+  var h='';
+  if(demo)h+='<div class="banner">Ci sono pezzi di ESEMPIO (bordo tratteggiato, dati inventati). Toglili dalla scheda Dati prima di usare i numeri.</div>';
+  h+='<div class="grid"><div class="kpi"><span class="muted small">Pezzi da pubblicare</span><b>'+pronti+'</b></div><div class="kpi"><span class="muted small">Pezzi online</span><b>'+online+'</b></div>'+
+     '<div class="kpi"><span class="muted small">Incassato</span><b>'+eur(inc)+'</b></div><div class="kpi"><span class="muted small">Venduto, non incassato</span><b>'+eur(att)+'</b></div></div>';
+  h+='<div class="card"><h2>Piano di oggi</h2>';
+  if(!T.length)h+='<p class="muted">Niente di urgente. Aggiungi pezzi nella scheda Pezzi.</p>';
+  else h+='<ul class="tasks">'+T.map(function(t){return '<li class="task u'+t.u+'"><div class="t">'+esc(t.txt)+'</div>'+(t.act?'<button class="sm" data-act="'+t.act+'" data-id="'+esc(t.id||'')+'" data-arg="'+esc(t.arg||'')+'">'+esc(t.lab)+'</button>':'')+'</li>';}).join('')+'</ul>';
+  h+='<p class="muted small">Ordine: spedizioni e chiusure annunci, poi pubblicazioni (massimo 5 al giorno), poi dati mancanti. Nessun annuncio viene pubblicato da questa app: li pubblichi tu dal telefono.</p></div>';
+  return h;
+}
+
+function formPezzo(i){
+  var n=!i;i=i||{tipo:'Carta TCG',cond:'NM',qta:1,linguaCarta:'',canale:'Vinted ES'};
+  function sel(id,opts,val){return '<select id="'+id+'">'+opts.map(function(o){return '<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>';}).join('')+'</select>';}
+  return '<div class="card"><h2>'+(n?'Nuovo pezzo':'Modifica '+esc(i.sku))+'</h2><div class="grid">'+
+  '<label>Nome<input id="f_nome" value="'+esc(i.nome||'')+'"></label>'+
+  '<label>Tipo'+sel('f_tipo',TIPI,i.tipo)+'</label>'+
+  '<label>Gioco (carte)<input id="f_gioco" value="'+esc(i.gioco||'')+'" placeholder="Pokémon, Yu-Gi-Oh!"></label>'+
+  '<label>Set / numero<input id="f_set" value="'+esc(i.set||'')+'"></label>'+
+  '<label>Lingua della carta<input id="f_lc" value="'+esc(i.linguaCarta||'')+'" placeholder="en, fr, de"></label>'+
+  '<label>Condizione'+sel('f_cond',CONDS,i.cond)+'</label>'+
+  '<label>Quantità<input id="f_qta" inputmode="numeric" value="'+esc(i.qta)+'"></label>'+
+  '<label>Costo acquisto €<input id="f_costo" inputmode="decimal" value="'+esc(i.costo==null?'':i.costo)+'" placeholder="vuoto = da registrare"></label>'+
+  '<label>Prezzo €<input id="f_prezzo" inputmode="decimal" value="'+esc(i.prezzo==null?'':i.prezzo)+'"></label>'+
+  '<label>Minimo accettabile €<input id="f_min" inputmode="decimal" value="'+esc(i.minimo==null?'':i.minimo)+'"></label>'+
+  '<label>Canale scelto'+sel('f_canale',CANALI,i.canale||CANALI[0])+'</label></div>'+
+  '<label>Difetti visibili (uno per riga, scritti come li vedi)<textarea id="f_def" style="min-height:70px">'+esc(i.difetti||'')+'</textarea></label>'+
+  '<label>Note interne<input id="f_note" value="'+esc(i.note||'')+'"></label>'+
+  '<div class="row"><button class="pri" data-act="savepezzo" data-id="'+esc(i.id||'')+'">Salva</button><button data-act="cancel">Annulla</button></div></div>';
+}
+function formVendita(i){
+  return '<div class="card"><h2>Vendi: '+esc(i.nome)+'</h2><div class="grid">'+
+  '<label>Prezzo di vendita €<input id="s_prezzo" inputmode="decimal" value="'+esc(i.prezzo==null?'':i.prezzo)+'"></label>'+
+  '<label>Canale<select id="s_canale">'+CANALI.map(function(c){return '<option'+(c===(canaliOf(i)[0]||i.canale)?' selected':'')+'>'+esc(c)+'</option>';}).join('')+'</select></label>'+
+  '<label>Spedizione a tuo carico €<input id="s_sped" inputmode="decimal" placeholder="0 se paga il compratore"></label>'+
+  '<label>Numero ordine (evita doppioni)<input id="s_ref"></label></div>'+
+  '<label class="row" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="s_inc" style="width:auto"> Pagamento già confermato dalla piattaforma</label>'+
+  '<div class="row"><button class="pri" data-act="dosell" data-id="'+esc(i.id)+'">Registra vendita</button><button data-act="cancel">Annulla</button></div></div>';
+}
+function vPezzi(){
+  if(sellFor&&byId(sellFor))return formVendita(byId(sellFor));
+  if(edit!==null)return formPezzo(edit===''?null:byId(edit));
+  var h='<div class="row"><button class="pri" data-act="newpezzo">Nuovo pezzo</button><span class="muted small">'+active().length+' pezzi attivi</span></div>';
+  if(!S.items.length)return h+'<div class="card"><p>Nessun pezzo. Aggiungine uno, oppure carica gli esempi dalla scheda Dati per provare l\'app.</p></div>';
+  h+='<div class="list">'+S.items.slice().reverse().map(function(i){
+    var st=i.stato==='in_lotto'?'<span class="pill">in lotto</span>':i.qta<=0?'<span class="pill">esaurito</span>':i.stato==='online'?'<span class="pill good">online</span>':i.stato==='ritirato'?'<span class="pill">ritirato</span>':'<span class="pill warn">da pubblicare</span>';
+    var dbl=canaliOf(i).length>1&&i.qta<=1?' <span class="pill bad">doppio canale</span>':'';
+    var act=(i.stato==='in_lotto'||i.stato==='ritirato'||i.qta<=0)?'':
+      '<button class="sm" data-act="edit" data-id="'+esc(i.id)+'">Modifica</button><button class="sm" data-act="mkann" data-id="'+esc(i.id)+'">Annuncio</button>'+
+      (i.stato==='online'?'':'<button class="sm" data-act="publish" data-id="'+esc(i.id)+'">Segna pubblicato su '+esc(i.canale||'?')+'</button>')+
+      '<button class="sm pri" data-act="sell" data-id="'+esc(i.id)+'">Vendi</button>';
+    var del=confirmDel===i.id?'<button class="sm danger" data-act="delyes" data-id="'+esc(i.id)+'">Conferma eliminazione</button><button class="sm" data-act="cancel">No</button>':'<button class="sm" data-act="delask" data-id="'+esc(i.id)+'">Elimina</button>';
+    return '<div class="item'+(i.demo?' demo':'')+'"><div class="row"><b>'+esc(i.nome)+'</b>'+st+dbl+(i.demo?'<span class="pill">ESEMPIO</span>':'')+'<span class="sp"></span><span class="muted small">'+esc(i.sku)+'</span></div>'+
+      '<div class="small muted">'+esc(i.tipo)+(i.gioco?' · '+esc(i.gioco):'')+' · '+esc(i.cond)+' · qta '+i.qta+' · prezzo '+eur(i.prezzo)+' · minimo '+eur(i.minimo)+' · costo '+eur(i.costo)+(canaliOf(i).length?' · su '+esc(canaliOf(i).join(', ')):'')+'</div>'+
+      '<div class="row">'+act+del+'</div></div>';}).join('')+'</div>';
+  return h;
+}
+
+function vAnnunci(){
+  var A=active();
+  if(!A.length)return '<div class="card"><p>Aggiungi prima un pezzo.</p></div>';
+  if(!sel.item||!byId(sel.item)||byId(sel.item).qta<=0)sel.item=A[0].id;
+  var i=byId(sel.item);sel.canale=sel.canale||i.canale||CANALI[0];
+  var def=(sel.canale==='Vinted HR'||sel.canale==='Locale (mano)')?'hr':sel.canale==='Cardmarket'||sel.canale==='eBay'?'en':'es';
+  sel.lang=sel.lang||def;
+  var a=annuncio(i,sel.canale,sel.lang);
+  var campo=function(lab,txt,idc){return '<div class="card"><div class="row"><h3>'+lab+'</h3><span class="muted small">'+txt.length+' caratteri</span><span class="sp"></span><button class="sm" data-act="copy" data-src="'+idc+'">Copia</button></div><pre class="out" id="'+idc+'">'+esc(txt)+'</pre></div>';};
+  var warn='';
+  if(i.prezzo==null||i.minimo==null)warn+='<div class="banner">Questo pezzo non ha prezzo o minimo: impostali prima di pubblicare.</div>';
+  if(canaliOf(i).length&&canaliOf(i).indexOf(sel.canale)<0&&i.qta<=1)warn+='<div class="banner">Questo pezzo è già su '+esc(canaliOf(i).join(', '))+'. Pubblicarlo anche su '+esc(sel.canale)+' creerebbe un rischio di doppia vendita.</div>';
+  return '<div class="card"><h2>Generatore di annunci</h2><div class="grid">'+
+    '<label>Pezzo<select id="a_item">'+itemOpts(sel.item)+'</select></label>'+
+    '<label>Canale<select id="a_canale">'+CANALI.map(function(c){return '<option'+(c===sel.canale?' selected':'')+'>'+esc(c)+'</option>';}).join('')+'</select></label>'+
+    '<label>Lingua<select id="a_lang">'+LINGUE.map(function(l){return '<option value="'+l[0]+'"'+(l[0]===sel.lang?' selected':'')+'>'+l[1]+'</option>';}).join('')+'</select></label></div>'+
+    '<p class="muted small">Prezzo di partenza: '+eur(i.prezzo)+' · minimo registrato: '+eur(i.minimo)+'. I limiti di lunghezza dei titoli per ogni piattaforma non sono verificati: controlla il contatore e la pagina di pubblicazione.</p></div>'+warn+
+    campo('Titolo',a.titolo,'out_t')+campo('Descrizione',a.corpo,'out_d')+
+    '<div class="row"><button class="pri" data-act="publish2" data-id="'+esc(i.id)+'">Ho pubblicato su '+esc(sel.canale)+'</button><span class="muted small">Registra il canale e la data. Pubblicare resta un gesto tuo.</span></div>';
+}
+
+function parseOfferte(t){return (t||'').split(/[\s;]+/).map(function(x){return num(x.replace(/[€]/g,''));}).filter(function(x){return x!=null&&x>0;}).sort(function(a,b){return a-b;});}
+function vPrezzi(){
+  var h='<div class="card"><h2>Prezzo da offerte reali</h2><p class="muted small">Incolla le offerte che vedi su Cardmarket per la stessa carta, stessa lingua e stessa condizione (una per riga o separate da spazio). L\'app usa dalla 2ª alla 5ª offerta più bassa. Il prezzo che ne esce è una proposta, non un valore di vendita provato.</p>'+
+   '<label>Offerte (€)<textarea id="p_off" placeholder="0,80&#10;1,00&#10;1,20&#10;1,25&#10;1,60">'+esc(priceRes&&priceRes.raw||'')+'</textarea></label>'+
+   '<div class="row"><button class="pri" data-act="calcprezzo">Calcola</button></div>';
+  if(priceRes&&priceRes.res){var r=priceRes.res;
+    h+='<div class="grid"><div class="kpi"><span class="muted small">Offerte lette</span><b>'+r.n+'</b></div><div class="kpi"><span class="muted small">Fascia 2ª–5ª</span><b>'+eur(r.lo)+' – '+eur(r.hi)+'</b></div><div class="kpi"><span class="muted small">Prezzo proposto</span><b>'+eur(r.sug)+'</b></div></div>';
+    if(r.n<3)h+='<div class="banner">Meno di 3 offerte: confidenza bassa. Non fissare il prezzo su così poco.</div>';
+    h+='<div class="row"><label style="flex:1;min-width:200px">Applica a<select id="p_item">'+itemOpts(null)+'</select></label><button data-act="applyprezzo">Imposta come prezzo</button></div>';
+    if(r.sug<5)h+='<p class="muted small">Sotto 5 €: di norma conviene un lotto, non un annuncio singolo (regola registrata nel progetto, modificabile).</p>';
+  }
+  h+='</div><div class="card"><h2>Commissioni per canale</h2><p class="muted small">Un canale senza percentuale confermata mostra «da registrare»: l\'app non inventa tariffe. Inserisci la percentuale letta sulla pagina ufficiale e spunta «verificata».</p><div class="tablebox"><table><tr><th>Canale</th><th class="n">Commissione venditore %</th><th>Verificata</th></tr>'+
+   CANALI.map(function(c){var f=S.fees[c]||{p:null,v:false};return '<tr><td>'+esc(c)+'</td><td class="n"><input style="width:90px" data-fee="'+esc(c)+'" inputmode="decimal" value="'+esc(f.p==null?'':f.p)+'"></td><td><input type="checkbox" style="width:auto" data-feev="'+esc(c)+'"'+(f.v?' checked':'')+'></td></tr>';}).join('')+'</table></div></div>';
+  var items=active().filter(function(i){return i.prezzo!=null;});
+  if(items.length){h+='<div class="card"><h2>Netto stimato per pezzo</h2><div class="tablebox"><table><tr><th>Pezzo</th><th>Canale</th><th class="n">Prezzo</th><th class="n">Commissione</th><th class="n">Costo</th><th class="n">Netto</th></tr>'+
+    items.map(function(i){var c=i.canale,f=feeOf(c);var com=f==null?null:i.prezzo*f/100;var netto=(com==null||i.costo==null)?null:i.prezzo-com-i.costo;
+      return '<tr><td>'+esc(i.nome)+'</td><td>'+esc(c||'?')+'</td><td class="n">'+eur(i.prezzo)+'</td><td class="n">'+eur(com)+'</td><td class="n">'+eur(i.costo)+'</td><td class="n">'+(netto==null?'<span class="pill warn">parziale</span>':eur(netto))+'</td></tr>';}).join('')+'</table></div><p class="muted small">Le spedizioni a tuo carico si inseriscono al momento della vendita.</p></div>';}
+  return h;
+}
+
+function vLotti(){
+  var cand=active().filter(function(i){return i.tipo==='Carta TCG'&&i.stato==='da_pubblicare'&&(i.prezzo==null||i.prezzo<5);});
+  var g={};cand.forEach(function(i){var k=(i.gioco||'Altro')+' · '+(i.linguaCarta||'?').toUpperCase();(g[k]=g[k]||[]).push(i);});
+  var keys=Object.keys(g);
+  var h='<div class="card"><h2>Lotti di carte di poco valore</h2><p class="muted small">Carte sotto 5 € o senza prezzo, ancora da pubblicare, raggruppate per gioco e lingua. Un lotto sostituisce le carte singole: gli originali restano nell\'archivio con stato «in lotto».</p></div>';
+  if(!keys.length)return h+'<div class="card"><p class="muted">Nessun candidato.</p></div>';
+  keys.forEach(function(k,ix){var L=g[k];var tot=L.reduce(function(a,i){return a+(i.prezzo||0);},0);var senza=L.filter(function(i){return i.prezzo==null;}).length;
+    h+='<div class="card"><div class="row"><h3>'+esc(k)+'</h3><span class="pill">'+L.length+' carte</span><span class="sp"></span></div>'+
+    '<p class="muted small">Somma dei prezzi singoli noti: '+eur(tot)+(senza?' · '+senza+' senza prezzo':'')+'. Il prezzo del lotto lo decidi tu.</p>'+
+    '<div class="row"><label style="flex:1;min-width:160px">Prezzo lotto €<input id="l_p'+ix+'" inputmode="decimal"></label><label style="flex:1;min-width:160px">Minimo lotto €<input id="l_m'+ix+'" inputmode="decimal"></label>'+
+    '<button class="pri" data-act="mklotto" data-arg="'+esc(k)+'" data-ix="'+ix+'">Crea lotto</button></div></div>';});
+  return h;
+}
+
+function vCassa(){
+  var V=S.sales.filter(function(s){return s.stato!=='annullata';});
+  var inc=V.filter(function(s){return s.incassato;}),att=V.filter(function(s){return !s.incassato;});
+  function sum(a,f){return a.reduce(function(x,s){return x+(f(s)||0);},0);}
+  var ricavi=sum(inc,function(s){return s.prezzo;}),att$=sum(att,function(s){return s.prezzo;});
+  var comm=sum(inc,function(s){return s.comm;}),sped=sum(inc,function(s){return s.sped;});
+  var noComm=inc.filter(function(s){return s.comm==null;}).length,noCosto=inc.filter(function(s){return s.costo==null;}).length;
+  var costo=sum(inc,function(s){return s.costo;});
+  var contr=ricavi-comm-sped-costo;var parz=noComm||noCosto;
+  var q=S.quota;
+  var h='<div class="grid"><div class="kpi"><span class="muted small">Incassato</span><b>'+eur(ricavi)+'</b></div><div class="kpi"><span class="muted small">In attesa</span><b>'+eur(att$)+'</b></div>'+
+    '<div class="kpi"><span class="muted small">Commissioni</span><b>'+eur(comm)+'</b></div><div class="kpi"><span class="muted small">Spedizioni a carico</span><b>'+eur(sped)+'</b></div>'+
+    '<div class="kpi"><span class="muted small">Costo pezzi venduti</span><b>'+eur(costo)+'</b></div><div class="kpi"><span class="muted small">Beneficio di contribuzione'+(parz?' (parziale)':'')+'</span><b>'+eur(contr)+'</b></div></div>';
+  if(parz)h+='<div class="banner">Beneficio parziale: '+(noComm?noComm+' vendite senza commissione registrata. ':'')+(noCosto?noCosto+' vendite senza costo di acquisto (contate come 0 nella somma).':'')+'</div>';
+  h+='<div class="card"><h3>Quota di socio</h3><div class="row"><label style="width:140px">La tua quota %<input id="c_q" inputmode="decimal" value="'+esc(q)+'"></label><span>Tua parte del beneficio'+(parz?' (parziale)':'')+': <b>'+eur(contr*q/100)+'</b></span></div><p class="muted small">Esempio: pezzo comprato a metà con un parente, quota 50.</p></div>';
+  h+='<div class="card"><h2>Vendite</h2>';
+  if(!S.sales.length)h+='<p class="muted">Nessuna vendita registrata.</p>';
+  else h+='<div class="tablebox"><table><tr><th>Data</th><th>Pezzo</th><th>Canale</th><th class="n">Prezzo</th><th>Incassato</th><th>Spedito</th></tr>'+S.sales.slice().reverse().map(function(s){
+    return '<tr><td>'+esc(s.data)+'</td><td>'+esc(s.nome)+(s.demo?' <span class="pill">ESEMPIO</span>':'')+'</td><td>'+esc(s.canale)+'</td><td class="n">'+eur(s.prezzo)+'</td><td><input type="checkbox" style="width:auto" data-inc="'+esc(s.id)+'"'+(s.incassato?' checked':'')+'></td><td><input type="checkbox" style="width:auto" data-spe="'+esc(s.id)+'"'+(s.spedito?' checked':'')+'></td></tr>';}).join('')+'</table></div>';
+  return h+'</div>';
+}
+
+function vDati(){
+  var json=JSON.stringify(S,null,1);
+  var demo=S.items.some(function(i){return i.demo;});
+  return '<div class="card"><h2>Copia di sicurezza</h2><p class="muted small">I dati stanno nel browser di questo dispositivo. Copia il testo qui sotto e incollalo in un file o in una nota: serve per ripristinare su un altro telefono. Non contiene password.</p>'+
+    '<div class="row"><button class="pri" data-act="copy" data-src="bk">Copia</button></div><textarea id="bk" readonly style="min-height:130px">'+esc(json)+'</textarea></div>'+
+    '<div class="card"><h2>Ripristina</h2><label>Incolla qui la copia<textarea id="rs">'+esc(restoreTxt)+'</textarea></label><div class="row">'+
+    (restoreArmed?'<button class="danger" data-act="restoreyes">Conferma: sostituisce tutti i dati attuali</button><button data-act="cancel">Annulla</button>':'<button data-act="restorearm">Ripristina</button>')+'</div></div>'+
+    '<div class="card"><h2>Importa elenco pezzi</h2><p class="muted small">File .json con un elenco di pezzi (per esempio seed_pezzi.json, export Notion). I pezzi gi\u00e0 presenti con lo stesso nome, lingua e condizione vengono saltati: niente doppioni, niente sovrascritture.</p>'+'<input type="file" id="imp_file" accept=".json,application/json">'+'<label>Oppure incolla il testo<textarea id="imp_txt" style="min-height:70px"></textarea></label><div class="row"><button class="pri" data-act="impelenco">Importa testo</button></div></div>'+'<div class="card"><h2>Dati di esempio</h2><p class="muted small">Cinque pezzi inventati per provare l\'app. Hanno bordo tratteggiato e l\'etichetta ESEMPIO, e si tolgono con un tasto.</p><div class="row">'+
+    '<button data-act="demoload">Carica esempi</button>'+(demo?'<button data-act="demodel">Rimuovi esempi</button>':'')+'</div></div>';
+}
+
+function render(){renderNav();
+  var f={oggi:vOggi,pezzi:vPezzi,annunci:vAnnunci,prezzi:vPrezzi,lotti:vLotti,cassa:vCassa,dati:vDati}[tab];
+  view.innerHTML='<div class="list">'+f()+'</div>';}
+
+/* ---------- azioni ---------- */
+function g(id){var e=document.getElementById(id);return e?e.value:'';}
+var A={
+  tab:function(d){tab=d.arg;if(d.id&&tab==='annunci')sel.item=d.id;edit=null;sellFor=null;confirmDel=null;restoreArmed=false;},
+  cancel:function(){edit=null;sellFor=null;confirmDel=null;restoreArmed=false;},
+  newpezzo:function(){edit='';},
+  edit:function(d){edit=d.id;},
+  savepezzo:function(d){
+    var nome=g('f_nome').trim();if(!nome){say('Il nome è obbligatorio.','err');return;}
+    var qta=parseInt(g('f_qta'),10);if(isNaN(qta)||qta<0){say('Quantità non valida.','err');return;}
+    var o={nome:nome,tipo:g('f_tipo'),gioco:g('f_gioco').trim(),set:g('f_set').trim(),linguaCarta:g('f_lc').trim().toLowerCase(),cond:g('f_cond'),qta:qta,costo:num(g('f_costo')),prezzo:num(g('f_prezzo')),minimo:num(g('f_min')),canale:g('f_canale'),difetti:g('f_def').trim(),note:g('f_note').trim()};
+    if(o.prezzo!=null&&o.minimo!=null&&o.minimo>o.prezzo){say('Il minimo non può superare il prezzo.','err');return;}
+    if(d.id){var it=byId(d.id);Object.assign(it,o);say('Pezzo aggiornato.');}
+    else{
+      var dup=S.items.filter(function(x){return x.nome.toLowerCase()===o.nome.toLowerCase()&&x.linguaCarta===o.linguaCarta&&x.cond===o.cond&&x.stato!=='in_lotto';})[0];
+      if(dup&&!A._dupOk){A._dupOk=true;say('Esiste già «'+dup.nome+'» con stessa lingua e condizione ('+dup.sku+'). Premi Salva di nuovo per aggiungere comunque, oppure aumenta la quantità di quello esistente.','err');return;}
+      A._dupOk=false;o.id='i'+Date.now()+Math.floor(Math.random()*1000);o.sku=nextSku(o.tipo);o.stato='da_pubblicare';o.pubblicatoSu=[];o.creato=today();S.items.push(o);say('Pezzo aggiunto: '+o.sku+'.');}
+    edit=null;save();},
+  sell:function(d){sellFor=d.id;},
+  dosell:function(d){
+    var it=byId(d.id),p=num(g('s_prezzo'));if(p==null||p<=0){say('Inserisci il prezzo di vendita.','err');return;}
+    if(it.qta<=0){say('Pezzo esaurito.','err');return;}
+    var canale=g('s_canale'),ref=g('s_ref').trim();
+    if(ref&&S.sales.some(function(s){return s.canale===canale&&s.ref===ref;})){say('Ordine già registrato per questo canale: nessun doppione creato.','err');return;}
+    if(it.minimo!=null&&p<it.minimo){say('Attenzione: prezzo sotto il minimo registrato ('+eur(it.minimo)+'). Venduta comunque, ma controlla.','err');}
+    var f=feeOf(canale);var com=f==null?null:Math.round(p*f)/100;
+    var altri=canaliOf(it).filter(function(c){return c!==canale;});
+    var sale={id:'s'+Date.now(),itemId:it.id,nome:it.nome,data:today(),canale:canale,prezzo:p,comm:com,sped:num(g('s_sped'))||0,costo:it.costo,ref:ref,incassato:document.getElementById('s_inc').checked,spedito:false,stato:'ok',chiudi:[],chiusi:[],demo:!!it.demo};
+    it.qta-=1;
+    if(it.qta<=0){it.stato='venduto';sale.chiudi=altri;it.pubblicatoSu=[];}
+    else if(canaliOf(it).indexOf(canale)>=0&&false){}
+    S.sales.push(sale);sellFor=null;save();
+    say('Vendita registrata.'+(sale.chiudi.length?' Devi chiudere gli annunci su: '+sale.chiudi.join(', ')+'.':''));},
+  publish:function(d){var it=byId(d.id);A.markPub(it,it.canale);},
+  publish2:function(d){var it=byId(d.id);A.markPub(it,sel.canale);},
+  markPub:function(it,canale){
+    if(!canale){say('Scegli un canale nel pezzo.','err');return;}
+    if(it.prezzo==null||it.minimo==null){say('Imposta prima prezzo e minimo.','err');return;}
+    if(canaliOf(it).length&&canaliOf(it).indexOf(canale)<0&&it.qta<=1){say('Bloccato: il pezzo è già su '+canaliOf(it).join(', ')+'. Un solo canale per pezzo unico.','err');return;}
+    if(canaliOf(it).indexOf(canale)<0)it.pubblicatoSu=canaliOf(it).concat([canale]);
+    it.stato='online';it.pubblicatoIl=today();it.canale=canale;save();say('Registrato: '+it.nome+' online su '+canale+'.');},
+  delask:function(d){confirmDel=d.id;},
+  delyes:function(d){S.items=S.items.filter(function(i){return i.id!==d.id;});confirmDel=null;save();say('Pezzo eliminato.');},
+  ship:function(d){var s=S.sales.filter(function(x){return x.id===d.id;})[0];s.spedito=true;save();},
+  close:function(d){var s=S.sales.filter(function(x){return x.id===d.id;})[0];s.chiusi=(s.chiusi||[]).concat([d.arg]);save();},
+  copy:function(d,b){var el=document.getElementById(d.src);copyText(el.value!==undefined&&el.tagName==='TEXTAREA'?el.value:el.textContent,b);},
+  calcprezzo:function(){var raw=g('p_off'),o=parseOfferte(raw);priceRes={raw:raw,res:null};
+    if(!o.length){say('Nessuna offerta valida letta.','err');return;}
+    var sl=o.slice(1,5);if(!sl.length)sl=o.slice(0,1);
+    var m=sl.slice().sort(function(a,b){return a-b;});var mid=m.length%2?m[(m.length-1)/2]:(m[m.length/2-1]+m[m.length/2])/2;
+    priceRes.res={n:o.length,lo:sl[0],hi:sl[sl.length-1],sug:Math.round(mid*20)/20};},
+  applyprezzo:function(){var id=g('p_item'),it=byId(id);if(!it||!priceRes||!priceRes.res)return;it.prezzo=priceRes.res.sug;save();say('Prezzo impostato a '+eur(it.prezzo)+' per '+it.nome+'. Ricorda di impostare il minimo.');},
+  mklotto:function(d){
+    var ix=d.ix,k=d.arg,p=num(g('l_p'+ix)),m=num(g('l_m'+ix));
+    if(p==null||m==null||m>p){say('Inserisci prezzo e minimo del lotto (minimo ≤ prezzo).','err');return;}
+    var L=active().filter(function(i){return i.tipo==='Carta TCG'&&i.stato==='da_pubblicare'&&(i.prezzo==null||i.prezzo<5)&&((i.gioco||'Altro')+' · '+(i.linguaCarta||'?').toUpperCase())===k;});
+    if(!L.length)return;
+    var tot=L.reduce(function(a,i){return a+i.qta;},0);
+    var cs=L.every(function(i){return i.costo!=null;})?L.reduce(function(a,i){return a+i.costo*i.qta;},0):null;
+    var lot={id:'i'+Date.now(),sku:nextSku('Carta TCG'),nome:'Lotto '+tot+' carte '+k,tipo:'Carta TCG',gioco:L[0].gioco,set:'',linguaCarta:L[0].linguaCarta,cond:'Buono',qta:1,costo:cs,prezzo:p,minimo:m,canale:'Vinted ES',difetti:'',note:'Composto da: '+L.map(function(i){return i.sku;}).join(', '),stato:'da_pubblicare',pubblicatoSu:[],creato:today(),demo:L.every(function(i){return i.demo;})};
+    L.forEach(function(i){i.stato='in_lotto';i.lottoId=lot.id;});S.items.push(lot);save();say('Lotto creato: '+lot.sku+'. Le carte singole restano in archivio.');},
+  restorearm:function(){restoreTxt=g('rs');restoreArmed=true;},
+  restoreyes:function(){var raw=g('rs').trim();try{var o=JSON.parse(raw);if(!o||!Array.isArray(o.items)||!Array.isArray(o.sales))throw new Error('formato');S=Object.assign(defaults(),o);restoreArmed=false;restoreTxt='';save();say('Dati ripristinati.');}catch(e){restoreArmed=false;say('Testo non valido: nessun dato modificato.','err');}},
+  demoload:function(){
+    if(S.items.some(function(i){return i.demo;})){say('Gli esempi sono già presenti.','err');return;}
+    var D=[
+      ['Carta di prova Alfa',  'Carta TCG','Pokémon','Set X 12/100','en','NM',1,null,9,7,'Vinted ES','da_pubblicare'],
+      ['Carta di prova Beta',  'Carta TCG','Yu-Gi-Oh!','Set Y 034','fr','EX',1,null,3,2,'Vinted ES','da_pubblicare'],
+      ['Carta di prova Gamma', 'Carta TCG','Yu-Gi-Oh!','Set Y 051','fr','EX',1,null,0.8,0.5,'Vinted ES','da_pubblicare'],
+      ['Giacca di prova',      'Abbigliamento','','','','Ottimo',1,12,35,28,'Wallapop','online'],
+      ['Oggetto di prova',     'Collezionismo','','','','Buono',1,5,20,15,'Vinted ES','da_pubblicare']];
+    D.forEach(function(r){var tipo=r[1];S.items.push({id:'d'+(++S.seq)+Date.now(),sku:nextSku(tipo),nome:r[0],tipo:tipo,gioco:r[2],set:r[3],linguaCarta:r[4],cond:r[5],qta:r[6],costo:r[7],prezzo:r[8],minimo:r[9],canale:r[10],stato:r[11],pubblicatoSu:r[11]==='online'?[r[10]]:[],pubblicatoIl:r[11]==='online'?new Date(Date.now()-20*86400000).toISOString().slice(0,10):null,difetti:'',note:'',creato:today(),demo:true});});
+    save();say('Esempi caricati.');},
+  impelenco:function(){A._imp(g('imp_txt'));},
+  _imp:function(raw){var arr;try{arr=JSON.parse(raw);}catch(e){say('Testo non valido: nessun dato importato.','err');return;}
+    if(!Array.isArray(arr)){say('Serve un elenco [ ... ] di pezzi.','err');return;}
+    var n=0,skip=0;arr.forEach(function(r){if(!r||!r.nome){skip++;return;}
+      var dup=S.items.some(function(x){return x.nome.toLowerCase()===String(r.nome).toLowerCase()&&(x.linguaCarta||'')===(r.linguaCarta||'')&&x.cond===r.cond;});
+      if(dup){skip++;return;}
+      var o=Object.assign({},r);o.id='n'+(++S.seq)+Date.now();o.tipo=TIPI.indexOf(o.tipo)>=0?o.tipo:'Altro';o.sku=nextSku(o.tipo);o.qta=o.qta==null?1:o.qta;
+      if(o.costo===undefined)o.costo=null;o.difetti=o.difetti||'';o.pubblicatoSu=(o.stato==='online'&&o.canale)?[o.canale]:[];o.pubblicatoIl=null;o.creato=today();o.fonte=o.fonte||'import';S.items.push(o);n++;});
+    S.seeded=true;save();render();say('Importati '+n+' pezzi'+(skip?', saltati '+skip+' (doppioni o senza nome)':'')+'.');},
+  demodel:function(){S.items=S.items.filter(function(i){return !i.demo;});S.sales=S.sales.filter(function(s){return !s.demo;});save();say('Esempi rimossi.');}
+};
+
+view.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;var fn=A[b.dataset.act];if(!fn)return;fn(b.dataset,b);if(b.dataset.act!=='copy')render();});
+document.getElementById('nav').addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;A.tab(b.dataset);render();});
+view.addEventListener('change',function(e){var t=e.target;
+  if(t.id==='imp_file'&&t.files&&t.files[0]){var fr=new FileReader();fr.onload=function(){A._imp(String(fr.result));};fr.readAsText(t.files[0]);return;}
+  if(t.id==='a_item'){sel.item=t.value;sel.canale=null;sel.lang=null;render();}
+  else if(t.id==='a_canale'){sel.canale=t.value;sel.lang=null;render();}
+  else if(t.id==='a_lang'){sel.lang=t.value;render();}
+  else if(t.dataset.fee!==undefined){var c=t.dataset.fee;S.fees[c]=S.fees[c]||{p:null,v:false};S.fees[c].p=num(t.value);save();render();}
+  else if(t.dataset.feev!==undefined){var c2=t.dataset.feev;S.fees[c2]=S.fees[c2]||{p:null,v:false};S.fees[c2].v=t.checked;save();}
+  else if(t.dataset.inc!==undefined){S.sales.filter(function(s){return s.id===t.dataset.inc;})[0].incassato=t.checked;save();render();}
+  else if(t.dataset.spe!==undefined){S.sales.filter(function(s){return s.id===t.dataset.spe;})[0].spedito=t.checked;save();render();}
+  else if(t.id==='c_q'){var q=num(t.value);if(q!=null&&q>=0&&q<=100){S.quota=q;save();render();}}
+});
+load();
+if(!S.seeded&&S.items.length===0){SEED.forEach(function(r){var o=Object.assign({},r);o.id='n'+(++S.seq)+Date.now();o.sku=nextSku(o.tipo);o.qta=1;o.costo=null;o.difetti='';o.pubblicatoSu=(o.stato==='online')?[o.canale]:[];o.pubblicatoIl=null;o.creato=today();o.fonte='Notion 08/12';S.items.push(o);});S.seeded=true;save();}
+render();
+if(S.lastSave){document.getElementById('saveinfo').textContent='Ultimo salvataggio: '+S.lastSave.slice(0,16).replace('T',' ');}
+})();
+</script>
+
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){});}
+</script>
+</body></html>
