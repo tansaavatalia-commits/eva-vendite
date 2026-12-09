@@ -107,6 +107,13 @@ nav button.on{color:var(--spruce);background:var(--page)}
 details{background:var(--sheet);border-radius:18px;padding:4px 16px}details[open]{padding-bottom:16px}
 summary{cursor:pointer;font-weight:700;padding:12px 0;list-style:none}summary::-webkit-details-marker{display:none}
 .src{font-size:.75rem;color:var(--ink2);font-weight:400}
+.fab{display:flex;align-items:center;justify-content:center;cursor:pointer}.fab input{display:none}
+.thumb{width:44px;height:60px;object-fit:cover;border-radius:6px;flex:none;background:var(--surface2)}
+.fphoto{max-height:260px;max-width:100%;border-radius:12px;align-self:flex-start}
+.scanbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--sticker);color:var(--sticker-ink);border-radius:14px;min-height:56px;font-size:1.05rem;font-weight:800;cursor:pointer;padding:10px 16px}
+.scanbtn input{display:none}.scanbtn svg{width:26px;height:26px}
+.actions2{display:flex;gap:8px;flex-wrap:wrap}
+a.lnk{display:inline-flex;align-items:center;border:1.5px solid var(--rule);border-radius:12px;padding:7px 12px;min-height:40px;font-size:.9rem;font-weight:600;color:var(--spruce);text-decoration:none;background:var(--sheet)}
 </style>
 
 <div class="wrap">
@@ -181,6 +188,8 @@ function tasks(){
       T.push({u:1,txt:(hr?'Fai spedire dalla Croazia: ':'Spedisci: ')+s.nome,sub:s.canale+' · '+eur(s.prezzo)+(s.incassato?'':' · non ancora pagato'),act:'ship',id:s.id,lab:'Spedito'});}
     (s.chiudi||[]).forEach(function(c){if((s.chiusi||[]).indexOf(c)<0)T.push({u:1,txt:'Chiudi l\'annuncio su '+c,sub:s.nome+' è già venduto',act:'close',id:s.id,arg:c,lab:'Fatto'});});
   });
+  var dc=S.items.filter(function(i){return i.stato==='da_controllare'&&i.qta>0;}).length;
+  if(dc)T.push({u:1,txt:dc+(dc===1?' carta da controllare':' carte da controllare'),sub:'foto non riconosciuta o prezzo da verificare',act:'chk',lab:'Apri'});
   problemi().forEach(function(p){T.push({u:1,txt:p.t,sub:p.s,act:'edit',id:p.it.id,lab:'Apri'});});
   var dapub=active().filter(function(i){return i.stato==='da_pubblicare'&&i.prezzo!=null&&i.minimo!=null;}).sort(function(a,b){return (b.prezzo||0)-(a.prezzo||0);});
   dapub.slice(0,5).forEach(function(i){T.push({u:2,txt:'Pubblica: '+i.nome,sub:(i.canale||'scegli canale')+' · '+eur(i.prezzo),act:'tab',arg:'annunci',id:i.id,lab:'Testo'});});
@@ -232,7 +241,7 @@ function annuncio(i,canale,lg){
 }
 
 /* ---------- viste ---------- */
-var openId=null,confirmReso=null,q='',filt='attivi',tab='oggi',edit=null,sellFor=null,sel={item:null,canale:null,lang:null},confirmDel=null,restoreArmed=false,restoreTxt='',priceRes=null;
+var vendFor=null,vendRes=null,openId=null,confirmReso=null,q='',filt='attivi',tab='oggi',edit=null,sellFor=null,sel={item:null,canale:null,lang:null},confirmDel=null,restoreArmed=false,restoreTxt='',priceRes=null;
 var view=document.getElementById('view');
 
 function renderNav(){var n=document.getElementById('nav');var cur=(['prezzi','lotti','dati'].indexOf(tab)>=0)?'altro':tab;
@@ -249,7 +258,7 @@ function vOggi(){
   if(S.items.length)h+='<div class="money"><div><small>Incassato</small><b>'+eur(inc)+'</b></div><div><small>In attesa</small><b>'+eur(att)+'</b></div><div><small>Online</small><b>'+online+'</b></div></div>';
   var lb=S.lastBackup?daysAgo(S.lastBackup):null;
   if(S.items.length&&(lb==null||lb>=7))h+='<div class="banner">'+(lb==null?'Nessun backup ancora':'Backup di '+lb+' giorni fa')+' <button class="sm" data-act="dlbk">Salva backup</button></div>';
-  if(!S.items.length)return h+'<div class="empty"><h2>Benvenuto</h2><p class="muted">Aggiungi il primo pezzo che vuoi vendere.</p><button class="pri" data-act="newpezzo">+ Primo pezzo</button></div>';
+  if(!S.items.length)return h+'<div class="empty"><h2>Benvenuto</h2><p class="muted">Fotografa una o più carte: nome, set e prezzo si compilano da soli.</p><label class="scanbtn"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Fotografa le carte<input type="file" class="scan_in" accept="image/*" multiple></label><button data-act="newpezzo">Aggiungi a mano</button></div>';
   if(!T.length)return h+'<div class="empty"><p class="muted">Niente di urgente oggi.</p></div>';
   return h+'<ul class="tasks">'+T.map(function(t){return '<li class="task u'+t.u+'"><div class="t"><b>'+esc(t.txt)+'</b>'+(t.sub?'<small>'+esc(t.sub)+'</small>':'')+'</div>'+(t.act?'<button class="sm" data-act="'+t.act+'" data-id="'+esc(t.id||'')+'" data-arg="'+esc(t.arg||'')+'">'+esc(t.lab)+'</button>':'')+'</li>';}).join('')+'</ul>';
 }
@@ -257,7 +266,7 @@ function vOggi(){
 function formPezzo(i){
   var n=!i;i=i||{tipo:'Carta TCG',cond:'NM',qta:1,linguaCarta:'',canale:'Vinted ES',ubi:UBI[0]};
   function sel(id,opts,val){return '<select id="'+id+'">'+opts.map(function(o){return '<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>';}).join('')+'</select>';}
-  return '<div class="card"><h2>'+(n?'Nuovo pezzo':'Modifica '+esc(i.sku))+'</h2><div class="grid">'+
+  return '<div class="card"><h2>'+(n?'Nuovo pezzo':i.stato==='da_controllare'?'Controlla e conferma':'Modifica '+esc(i.sku))+'</h2>'+(n?'<label class="scanbtn"><svg viewBox=\"0 0 24 24\" width=\"28\" height=\"28\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"><path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/></svg>Fotografa e riconosci<input type="file" class="scan_in" accept="image/*" multiple></label><p class="muted small">Oppure compila a mano qui sotto.</p>':'')+(i.foto?'<img class="fphoto" data-foto="'+esc(i.id)+'" alt="Foto del pezzo">':'')+'<div class="grid">'+
   '<label>Nome<input id="f_nome" value="'+esc(i.nome||'')+'"></label>'+
   '<label>Tipo'+sel('f_tipo',TIPI,i.tipo)+'</label>'+
   '<label>Gioco (carte)<input id="f_gioco" value="'+esc(i.gioco||'')+'" placeholder="Pokémon, Yu-Gi-Oh!"></label>'+
@@ -288,28 +297,32 @@ function vPezzi(){
   if(edit!==null)return formPezzo(edit===''?null:byId(edit));
   if(!S.items.length)return '<div class="empty"><p class="muted">Nessun pezzo ancora.</p><button class="pri" data-act="newpezzo">+ Nuovo pezzo</button></div>';
   var h='<div class="search"><input id="q" type="search" placeholder="Cerca" value="'+esc(q)+'" autocomplete="off" aria-label="Cerca pezzi"></div>'+
-   '<div class="chips">'+[['attivi','Tutti'],['da_pubblicare','Da pubblicare'],['online','Online'],['croazia','In Croazia'],['tutti','Archivio']].map(function(f){return '<button class="chip'+(filt===f[0]?' on':'')+'" data-act="filt" data-arg="'+f[0]+'">'+f[1]+'</button>';}).join('')+'</div>';
+   '<div class="chips">'+(S.items.some(function(i){return i.stato==='da_controllare'&&i.qta>0;})?[['da_controllare','Da controllare']]:[]).concat([['attivi','Tutti'],['da_pubblicare','Da pubblicare'],['online','Online'],['croazia','In Croazia'],['tutti','Archivio']]).map(function(f){return '<button class="chip'+(filt===f[0]?' on':'')+'" data-act="filt" data-arg="'+f[0]+'">'+f[1]+'</button>';}).join('')+'</div>';
   var ql=q.trim().toLowerCase();var L=S.items.slice().reverse().filter(function(i){
     if(ql&&((i.nome||'')+' '+(i.sku||'')+' '+(i.set||'')+' '+(i.gioco||'')).toLowerCase().indexOf(ql)<0)return false;
     var att=i.stato!=='in_lotto'&&i.stato!=='ritirato'&&i.qta>0;
-    if(filt==='attivi')return att;if(filt==='da_pubblicare')return att&&i.stato==='da_pubblicare';if(filt==='online')return att&&i.stato==='online';if(filt==='croazia')return att&&/Croazia/.test(i.ubi||'');return true;});
+    if(filt==='da_controllare')return att&&i.stato==='da_controllare';if(filt==='attivi')return att;if(filt==='da_pubblicare')return att&&i.stato==='da_pubblicare';if(filt==='online')return att&&i.stato==='online';if(filt==='croazia')return att&&/Croazia/.test(i.ubi||'');return true;});
+  h+='<div class="actions2"><button class="sm" data-act="newpezzo">+ Aggiungi a mano</button></div>';
   if(!L.length)return h+'<div class="empty"><p class="muted">Nessun risultato.</p></div>';
   return h+'<div class="shelf list">'+L.map(function(i){
     var att=!(i.stato==='in_lotto'||i.stato==='ritirato'||i.qta<=0);
     var dbl=canaliOf(i).length>1&&i.qta<=1;
-    var st=!att?(i.stato==='in_lotto'?'in lotto':i.stato==='ritirato'?'ritirato':'venduto'):i.stato==='online'?'online su '+(canaliOf(i).join(', ')||i.canale):'da pubblicare';
-    var dc=dbl?'bad':!att?'':i.stato==='online'?'on':'todo';
+    var st=!att?(i.stato==='in_lotto'?'in lotto':i.stato==='ritirato'?'ritirato':'venduto'):i.stato==='online'?'online su '+(canaliOf(i).join(', ')||i.canale):i.stato==='da_controllare'?'da controllare':'da pubblicare';
+    var dc=(dbl||i.stato==='da_controllare')?'bad':!att?'':i.stato==='online'?'on':'todo';
     var meta='<span class="dot '+dc+'"></span>'+esc(st)+(i.qta>1?' · ×'+i.qta:'')+(/Croazia/.test(i.ubi||'')?' · Croazia':'')+(i.demo?' · esempio':'');
     var open=openId===i.id;
     var act='';
     if(open){
-      act=att?'<button class="sm pri" data-act="sell" data-id="'+esc(i.id)+'">Vendi</button><button class="sm" data-act="mkann" data-id="'+esc(i.id)+'">Testo annuncio</button>'+
+      act=att&&i.stato==='da_controllare'?'<button class="sm pri" data-act="edit" data-id="'+esc(i.id)+'">Controlla e conferma</button>':att?'<button class="sm pri" data-act="sell" data-id="'+esc(i.id)+'">Vendi</button><button class="sm" data-act="mkann" data-id="'+esc(i.id)+'">Testo annuncio</button>'+
         (i.stato==='online'?'':'<button class="sm" data-act="publish" data-id="'+esc(i.id)+'">Pubblicato su '+esc(i.canale||'?')+'</button>')+
         '<button class="sm" data-act="edit" data-id="'+esc(i.id)+'">Modifica</button>':'';
+      if(i.note&&open)act+='';
       act+=confirmDel===i.id?'<button class="sm danger" data-act="delyes" data-id="'+esc(i.id)+'">Elimina davvero</button><button class="sm" data-act="cancel">No</button>':'<button class="sm" data-act="delask" data-id="'+esc(i.id)+'">Elimina</button>';
-      act='<div class="iact">'+act+'<div class="small muted" style="width:100%">'+esc(i.sku)+' · minimo '+eur(i.minimo)+' · costo '+eur(i.costo)+'</div></div>';
+      var qn=encodeURIComponent((i.nome||'').replace(/^Da controllare: /,'')+(i.gioco==='Pokémon'&&i.set?' '+(i.set.match(/\d+\/\d+/)||[''])[0]:'')+(i.gioco==='Yu-Gi-Oh!'&&i.set?' '+i.set.split(' · ')[0]:''));
+      act+='<a class="sm lnk" target="_blank" rel="noopener" href="https://www.ebay.es/sch/i.html?_nkw='+qn+'&LH_Sold=1&LH_Complete=1">Venduti eBay</a>'+(i.tipo==='Carta TCG'?'<a class="sm lnk" target="_blank" rel="noopener" href="https://www.cardmarket.com/it/'+(i.gioco==='Yu-Gi-Oh!'?'YuGiOh':i.gioco==='Magic'?'Magic':'Pokemon')+'/Products/Search?searchString='+qn+'">Cardmarket</a>':'')+'<button class="sm" data-act="vendp" data-id="'+esc(i.id)+'">Prezzo dai venduti</button>';
+      act='<div class="iact">'+act+'<div class="small muted" style="width:100%">'+esc(i.sku)+(i.set?' · '+esc(i.set):'')+' · minimo '+eur(i.minimo)+(i.rif!=null?' · riferimento '+eur(i.rif):'')+'</div>'+(i.note?'<div class="small muted" style="width:100%">'+esc(i.note)+'</div>':'')+'</div>';
     }
-    return '<div class="item'+(i.demo?' demo':'')+'"><button class="irow" data-act="open" data-id="'+esc(i.id)+'" aria-expanded="'+open+'"><span class="iname"><b>'+esc(i.nome)+'</b><small>'+meta+'</small></span>'+
+    return '<div class="item'+(i.demo?' demo':'')+'"><button class="irow" data-act="open" data-id="'+esc(i.id)+'" aria-expanded="'+open+'">'+(i.foto?'<img class="thumb" data-foto="'+esc(i.id)+'" alt="">':'')+'<span class="iname"><b>'+esc(i.nome)+'</b><small>'+meta+'</small></span>'+
       (i.prezzo!=null?'<span class="sticker">'+eur(i.prezzo).replace(',00','')+'</span>':'<span class="sticker none">senza prezzo</span>')+'</button>'+act+'</div>';}).join('')+'</div>';
 }
 
@@ -336,7 +349,12 @@ function vAnnunci(){
 
 function parseOfferte(t){return (t||'').split(/[\s;]+/).map(function(x){return num(x.replace(/[€]/g,''));}).filter(function(x){return x!=null&&x>0;}).sort(function(a,b){return a-b;});}
 function vPrezzi(){
-  var h='<div class="card"><h2>Calcola un prezzo</h2><p class="muted small">Incolla i prezzi delle offerte (stessa carta, lingua e condizione). Usa dalla 2ª alla 5ª più bassa.</p>'+
+  var h='<div class="card"><h2>Prezzo dai venduti</h2><p class="muted small">Incolla i prezzi delle vendite concluse della stessa carta o modello (eBay venduti, Cardmarket). Mediana con almeno 5 vendite; minimo 80 %.</p>'+
+   '<label>Pezzo<select id="v_item">'+itemOpts(vendFor)+'</select></label><label>Prezzi venduti (€)<textarea id="v_off" placeholder="12&#10;14,50&#10;11&#10;13&#10;15">'+esc(vendRes&&vendRes.raw||'')+'</textarea></label>'+
+   '<div class="row"><button class="pri" data-act="calcvend">Calcola mediana</button>'+(vendRes&&vendRes.res?'<button data-act="applyvend">Applica al pezzo</button>':'')+'</div>'+
+   (vendRes&&vendRes.res?'<div class="money"><div><small>Vendite</small><b>'+vendRes.res.n+'</b></div><div><small>Mediana</small><b>'+eur(vendRes.res.med)+'</b></div><div><small>Minimo (80 %)</small><b>'+eur(vendRes.res.med*0.8)+'</b></div></div>'+
+   (vendRes.res.n<3?'<div class="banner">Meno di 3 vendite: dati insufficienti</div>':vendRes.res.n<5?'<div class="banner">3–4 vendite: confidenza bassa</div>':''):'')+'</div>';
+  h+='<div class="card"><h2>Calcola un prezzo</h2><p class="muted small">Incolla i prezzi delle offerte (stessa carta, lingua e condizione). Usa dalla 2ª alla 5ª più bassa.</p>'+
    '<label>Offerte (€)<textarea id="p_off" placeholder="0,80&#10;1,00&#10;1,20&#10;1,25&#10;1,60">'+esc(priceRes&&priceRes.raw||'')+'</textarea></label>'+
    '<div class="row"><button class="pri" data-act="calcprezzo">Calcola</button></div>';
   if(priceRes&&priceRes.res){var r=priceRes.res;
@@ -413,7 +431,8 @@ function render(){renderNav();
   var f={oggi:vOggi,pezzi:vPezzi,annunci:vAnnunci,prezzi:vPrezzi,lotti:vLotti,cassa:vCassa,dati:vDati,altro:vAltro}[tab];
   var T=tasks();var name=(TABS.filter(function(t){return t[0]===tab;})[0]||['','EVA Vendite'])[1];
   document.getElementById('ttl').textContent=tab==='oggi'?(!S.items.length?'EVA Vendite':T.length?(T.length===1?'1 cosa da fare':T.length+' cose da fare'):'Tutto fatto'):name;
-  view.innerHTML='<div class="wrap" style="gap:14px">'+f()+'</div>'+((tab==='oggi'||tab==='pezzi')&&edit===null&&!sellFor?'<button class="fab" data-act="newpezzo" aria-label="Nuovo pezzo">+</button>':'');}
+  view.innerHTML='<div class="wrap" style="gap:14px">'+f()+'</div>'+((tab==='oggi'||tab==='pezzi')&&edit===null&&!sellFor?'<label class="fab" aria-label="Fotografa le carte"><svg viewBox=\"0 0 24 24\" width=\"28\" height=\"28\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"><path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/></svg><input type="file" class="scan_in" accept="image/*" multiple></label>':'');
+  if(window.EVAscan)EVAscan.thumbs();}
 
 /* ---------- azioni ---------- */
 function g(id){var e=document.getElementById(id);return e?e.value:'';}
@@ -421,14 +440,24 @@ var A={
   tab:function(d){tab=d.arg;openId=null;if(d.id&&tab==='annunci')sel.item=d.id;edit=null;sellFor=null;confirmDel=null;restoreArmed=false;},
   cancel:function(){edit=null;sellFor=null;confirmDel=null;restoreArmed=false;},
   newpezzo:function(){tab='pezzi';edit='';sellFor=null;},
+  vendp:function(d){tab='prezzi';vendFor=d.id;edit=null;openId=null;},
+  calcvend:function(){var raw=g('v_off'),o=parseOfferte(raw);vendRes={raw:raw,res:null};
+    if(!o.length){say('Nessun prezzo letto.','err');return;}var m=o.length%2?o[(o.length-1)/2]:(o[o.length/2-1]+o[o.length/2])/2;
+    vendRes.res={n:o.length,med:Math.round(m*100)/100,lo:o[0],hi:o[o.length-1]};},
+  applyvend:function(){var it=byId(g('v_item'));if(!it||!vendRes||!vendRes.res)return;var r=vendRes.res;if(r.n<3){say('Meno di 3 venduti: dati insufficienti, prezzo non applicato.','err');return;}
+    it.rif=r.med;it.rifFonte='venduti inseriti a mano ('+r.n+')';it.rifData=today();it.prezzo=it.canale==='Cardmarket'?Math.round(r.med*95)/100:it.canale&&/Vinted/.test(it.canale)&&it.tipo==='Carta TCG'?Math.round(r.med*115)/100:r.med;it.minimo=Math.round(r.med*80)/100;
+    if(it.costo!=null&&it.minimo<it.costo)it.minimo=it.costo;
+    it.note=((it.note||'')+' Venduti '+today()+': '+r.n+' oss., mediana '+eur(r.med)+', range '+eur(r.lo)+'–'+eur(r.hi)+(r.n<5?' (confidenza bassa)':'')+'.').trim();
+    if(it.stato==='da_controllare'&&it.nome.indexOf('Da controllare')!==0)it.stato='da_pubblicare';save();say('Prezzo dai venduti: '+eur(it.prezzo)+', minimo '+eur(it.minimo)+'.');},
+  chk:function(){tab='pezzi';filt='da_controllare';edit=null;openId=null;},
+  edit:function(d){tab='pezzi';edit=d.id;},
   open:function(d){openId=openId===d.id?null:d.id;confirmDel=null;},
-  edit:function(d){edit=d.id;},
   savepezzo:function(d){
     var nome=g('f_nome').trim();if(!nome){say('Il nome è obbligatorio.','err');return;}
     var qta=parseInt(g('f_qta'),10);if(isNaN(qta)||qta<0){say('Quantità non valida.','err');return;}
     var o={nome:nome,tipo:g('f_tipo'),gioco:g('f_gioco').trim(),set:g('f_set').trim(),linguaCarta:g('f_lc').trim().toLowerCase(),cond:g('f_cond'),qta:qta,costo:num(g('f_costo')),prezzo:num(g('f_prezzo')),minimo:num(g('f_min')),canale:g('f_canale'),ubi:g('f_ubi'),difetti:g('f_def').trim(),note:g('f_note').trim()};
     if(o.prezzo!=null&&o.minimo!=null&&o.minimo>o.prezzo){say('Il minimo non può superare il prezzo.','err');return;}
-    if(d.id){var it=byId(d.id);Object.assign(it,o);say('Pezzo aggiornato.');}
+    if(d.id){var it=byId(d.id);var was=it.stato==='da_controllare';Object.assign(it,o);if(was)it.stato='da_pubblicare';say(was?'Confermato: pronto da pubblicare.':'Pezzo aggiornato.');}
     else{
       var dup=S.items.filter(function(x){return x.nome.toLowerCase()===o.nome.toLowerCase()&&x.linguaCarta===o.linguaCarta&&x.cond===o.cond&&x.stato!=='in_lotto';})[0];
       if(dup&&!A._dupOk){A._dupOk=true;say('Esiste già «'+dup.nome+'» con stessa lingua e condizione ('+dup.sku+'). Premi Salva di nuovo per aggiungere comunque, oppure aumenta la quantità di quello esistente.','err');return;}
@@ -458,7 +487,7 @@ var A={
     if(canaliOf(it).indexOf(canale)<0)it.pubblicatoSu=canaliOf(it).concat([canale]);
     it.stato='online';it.pubblicatoIl=today();it.canale=canale;save();say('Registrato: '+it.nome+' online su '+canale+'.');},
   delask:function(d){confirmDel=d.id;},
-  delyes:function(d){S.items=S.items.filter(function(i){return i.id!==d.id;});confirmDel=null;save();say('Pezzo eliminato.');},
+  delyes:function(d){if(window.EVAscan)EVAscan.remove(d.id);S.items=S.items.filter(function(i){return i.id!==d.id;});confirmDel=null;save();say('Pezzo eliminato.');},
   ship:function(d){var s=S.sales.filter(function(x){return x.id===d.id;})[0];s.spedito=true;save();},
   close:function(d){var s=S.sales.filter(function(x){return x.id===d.id;})[0];s.chiusi=(s.chiusi||[]).concat([d.arg]);save();},
   copy:function(d,b){var el=document.getElementById(d.src);copyText(el.value!==undefined&&el.tagName==='TEXTAREA'?el.value:el.textContent,b);},
@@ -520,6 +549,7 @@ view.addEventListener('click',function(e){var b=e.target.closest('[data-act]');i
 document.getElementById('nav').addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;A.tab(b.dataset);render();window.scrollTo(0,0);});
 view.addEventListener('input',function(e){var t=e.target;if(t.id!=='q')return;q=t.value;var pos=t.selectionStart;render();var n=document.getElementById('q');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}}});
 view.addEventListener('change',function(e){var t=e.target;
+  if(t.classList&&t.classList.contains('scan_in')&&t.files&&t.files.length){var fl=Array.prototype.slice.call(t.files);t.value='';if(window.EVAscan)EVAscan.run(fl);else say('Riconoscimento non disponibile.','err');return;}
   if(t.id==='rs_file'&&t.files&&t.files[0]){var fr2=new FileReader();fr2.onload=function(){restoreTxt=String(fr2.result);restoreArmed=true;render();say('File letto. Premi Conferma per sostituire i dati attuali.');};fr2.readAsText(t.files[0]);return;}
   if(t.id==='imp_file'&&t.files&&t.files[0]){var fr=new FileReader();fr.onload=function(){A._imp(String(fr.result));};fr.readAsText(t.files[0]);return;}
   if(t.id==='a_item'){sel.item=t.value;sel.canale=null;sel.lang=null;render();}
@@ -531,6 +561,9 @@ view.addEventListener('change',function(e){var t=e.target;
   else if(t.dataset.spe!==undefined){S.sales.filter(function(s){return s.id===t.dataset.spe;})[0].spedito=t.checked;save();render();}
   else if(t.id==='c_q'){var q=num(t.value);if(q!=null&&q>=0&&q<=100){S.quota=q;save();render();}}
 });
+window.EVA={state:function(){return S;},save:function(){save();render();},nextSku:nextSku,today:today,eur:eur,
+  say:function(t,k,sticky){say(t,k==='err'?'err':'ok');if(sticky)clearTimeout(say.t);},
+  goPezzi:function(f){tab='pezzi';filt=f||'attivi';edit=null;sellFor=null;openId=null;render();window.scrollTo(0,0);}};
 load();
 if(!S.seeded&&S.items.length===0){SEED.forEach(function(r){var o=Object.assign({},r);o.id='n'+(++S.seq)+Date.now();o.sku=nextSku(o.tipo);o.qta=1;o.costo=null;o.difetti='';o.pubblicatoSu=(o.stato==='online')?[o.canale]:[];o.pubblicatoIl=null;o.creato=today();o.fonte='Notion 08/12';S.items.push(o);});S.seeded=true;save();}
 render();
@@ -538,6 +571,7 @@ if(S.lastSave){document.getElementById('saveinfo').textContent='';}
 })();
 </script>
 
+<script src="scan.js"></script>
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){});}
